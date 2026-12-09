@@ -234,7 +234,9 @@ If the pattern is omitted all probes will be listed.
 This pattern supports wildcards in the same way that probes do.
 E.g. '-l kprobe:*file*' to list all 'kprobes' with 'file' in the name.
 This can be used with a program, which will list all probes in that program.
-For more details see the <a href="#_listing_probes">Listing Probes</a> section.</p>
+If the pattern starts with <code>struct</code>, <code>union</code>, or <code>enum</code>, matching kernel types are listed instead.
+Combine with <code>-v</code> to print the fields of each type.
+For more details see the <a href="#_listing_probes">Listing Probes</a> and <a href="#_listing_types">Listing Types</a> sections.</p>
 </div>
 </div>
 <div className="sect2">
@@ -523,7 +525,6 @@ combined with <code>-e</code> or filename args to see all the probes that a prog
 # bpftrace -l 'k:*socket*,tracepoint:syscalls:*tcp*'
 # bpftrace -l -e 'tracepoint:xdp:mem_* { exit(); }'
 # bpftrace -l my_script.bt
-# bpftrace -lv 'enum cpu_usage_stat'
 # bpftrace -l 'kprobe@fs/open.c:1077'`}</pre>
 </div>
 </div>
@@ -545,9 +546,32 @@ tracepoint:syscalls:sys_enter_openat
 
 # bpftrace -l 'uprobe:/bin/bash:rl_set_prompt' -v    # works only if /bin/bash has DWARF
 uprobe:/bin/bash:rl_set_prompt
-    const char *prompt
-
-# bpftrace -lv 'struct css_task_iter'
+    const char *prompt`}</pre>
+</div>
+</div>
+</div>
+<div className="sect2">
+<h3 id="_listing_types">Listing Types</h3>
+<div className="paragraph">
+<p>Kernel types can be listed and inspected using BTF.
+If the search starts with <code>struct</code>, <code>union</code>, or <code>enum</code>, <code>-l</code> lists types instead of probes.
+The search supports wildcards in the same way that probe listing does.</p>
+</div>
+<div className="listingblock">
+<div className="content">
+<pre>{`# bpftrace -l 'struct task_s*'
+struct task_security_struct
+struct task_struct
+struct task_struct__safe_rcu`}</pre>
+</div>
+</div>
+<div className="paragraph">
+<p>With the verbose flag (<code>-v</code>), the full definition of each matching type is printed, including the names and types of all fields.
+Each definition is prefixed with the name of the BTF object it comes from: <code>vmlinux</code> for the kernel itself or the module name for types only defined in a kernel module.</p>
+</div>
+<div className="listingblock">
+<div className="content">
+<pre>{`# bpftrace -lv 'struct css_task_iter'
 vmlinux: struct css_task_iter {
         struct cgroup_subsys *ss;
         unsigned int flags;
@@ -561,8 +585,26 @@ vmlinux: struct css_task_iter {
         struct css_set *cur_dcset;
         struct task_struct *cur_task;
         struct list_head iters_node;
+};
+
+# bpftrace -lv 'struct vlan_net'
+8021q: struct vlan_net {
+        struct proc_dir_entry *proc_vlan_dir;
+        struct proc_dir_entry *proc_vlan_conf;
+        unsigned short name_type;
+};
+
+# bpftrace -lv 'enum cpu_usage_stat'
+vmlinux: enum cpu_usage_stat {
+        CPUTIME_USER = 0,
+        CPUTIME_NICE = 1,
+        ...
 };`}</pre>
 </div>
+</div>
+<div className="paragraph">
+<p>Types from kernel modules are only available if the module is currently loaded.
+If a type with the same name is defined in both <code>vmlinux</code> and a module, only the <code>vmlinux</code> definition is shown.</p>
 </div>
 </div>
 <div className="sect2">
