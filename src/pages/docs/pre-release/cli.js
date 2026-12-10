@@ -525,7 +525,8 @@ combined with <code>-e</code> or filename args to see all the probes that a prog
 # bpftrace -l 'k:*socket*,tracepoint:syscalls:*tcp*'
 # bpftrace -l -e 'tracepoint:xdp:mem_* { exit(); }'
 # bpftrace -l my_script.bt
-# bpftrace -l 'kprobe@fs/open.c:1077'`}</pre>
+# bpftrace -l 'kprobe@fs/open.c:1077'
+# bpftrace -l 'kprobe:vfs_read@'`}</pre>
 </div>
 </div>
 <div className="paragraph">
