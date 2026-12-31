@@ -216,7 +216,7 @@ begin { @a = 1; $b = comptime (@a == 2); }
                      ~~~~~~~~~~~~~~~~~~
 ```
 
-There are several standard library functions/builtins that are evaluated at compile time and can be used with `comptime` e.g. `probetype`, `offsetof`, `sizeof`, and others.
+There are several standard library functions/builtins that are evaluated at compile time and can be used with `comptime` e.g. `probetype`, `offsetof`, `has_field`, `sizeof`, and others.
 
 Read more in the [`comptime` intro post](https://bpftrace.org/blog/comptime).
 
@@ -241,6 +241,8 @@ $b = $a > 0 ? $a : -1;
 
 If/else statements are supported.
 
+Conditions can be expressions, including comparisons and logical operations. Parentheses around the condition are optional.
+
 ```
 if (condition) {
   ifblock
@@ -249,6 +251,11 @@ if (condition) {
 } else {
   elseblock
 }
+
+if pid > 10000 {
+  printf("High PID: %d\n", pid);
+}
+
 ```
 
 ## Config Block
@@ -662,7 +669,7 @@ Identifiers must match the following regular expression: `[_a-zA-Z][_a-zA-Z0-9]*
 
 ## Keywords
 
-`break`, `comptime`, `config`, `continue`, `else`, `for`, `if`, `import`, `let`, `macro`, `offsetof`, `return`, `sizeof`, `unroll`, `while` (deprecated).
+`break`, `comptime`, `config`, `continue`, `else`, `for`, `if`, `import`, `let`, `macro`, `return`, `unroll`, `while` (deprecated).
 
 * `return` - The return keyword is used to exit the current probe. This differs from `exit()` in that it doesn’t exit bpftrace.
 
@@ -819,9 +826,13 @@ All three `for` loops support the following control flow statements:
 
 While loops are deprecated and may be removed in the future; please use `For` loops instead as these are more easily verified to be bounded.
 
+Parentheses around the condition are optional.
+
 ### Unroll
 
 Loop unrolling is also supported with the `unroll` statement.
+
+Parentheses around the condition are optional.
 
 ```bpftrace
 unroll(n) {
@@ -1978,6 +1989,7 @@ $b = (buffer[256])arg0;   // buffer of 256 bytes
 The following functions accept a type OR an expression, which is evaluated in order to get a type:
 - `sizeof`
 - `offsetof`
+- `has_field`
 - `typeof`
 - `typeinfo` (unstable)
 
